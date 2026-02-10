@@ -1,0 +1,1105 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GateLY</title>
+  <meta name="description" content="EL AL Gate Announcement">
+  <style>
+    :root {
+      --primary: #193291;
+      --bg: #f7f8fb;
+      --text: #06102b
+    }
+
+    html,
+    body {
+      height: 100%;
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      -webkit-font-smoothing: antialiased
+    }
+
+    .wrap {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 18px;
+      box-sizing: border-box
+    }
+
+    header {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px
+    }
+
+    .logo {
+      width: 250px;
+      height: 80px;
+      background: #fff;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid rgba(0, 0, 0, 0.06)
+    }
+
+    .logo img {
+      width: 200px;
+      max-width: 300px;
+      max-height: 80px
+    }
+
+    h1 {
+      font-size: 26px;
+      margin: 0;
+      color: var(--primary);
+      text-align: center
+    }
+
+    .panel {
+      background: #fff;
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 10px;
+      box-shadow: 0 1px 0 rgba(10, 10, 10, 0.04)
+    }
+
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px
+    }
+
+    .col {
+      flex: 1 1 160px;
+      min-width: 120px
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      margin-bottom: 6px;
+      color: #223
+    }
+
+    input[type="text"],
+    input[type="tel"],
+    select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #d7dce9;
+      border-radius: 8px;
+      font-size: 15px;
+      box-sizing: border-box
+    }
+
+    .small {
+      font-size: 12px;
+      color: #666;
+      margin-top: 6px
+    }
+
+    .radios {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap
+    }
+
+    .radio-item {
+      display: flex;
+      align-items: center;
+      gap: 6px
+    }
+
+    .buttons {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px
+    }
+
+    .btn {
+      background: var(--primary);
+      color: #fff;
+      padding: 12px;
+      border-radius: 8px;
+      border: 0;
+      font-size: 15px;
+      min-height: 48px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer
+    }
+
+    .btn[disabled] {
+      opacity: 0.45;
+      cursor: not-allowed
+    }
+
+    .btn.secondary {
+      background: #fff;
+      color: var(--primary);
+      border: 1px solid var(--primary)
+    }
+
+    .stop {
+      background: #c62828
+    }
+
+    #status {
+      font-size: 13px;
+      padding: 8px;
+      border-radius: 8px;
+      background: transparent;
+      color: #233
+    }
+
+    footer {
+      margin-top: 12px;
+      font-size: 12px;
+      color: #556;
+    }
+
+    @media (max-width:420px) {
+      .buttons {
+        grid-template-columns: 1fr
+      }
+    }
+  </style>
+  <!-- Azure Speech SDK (browser bundle) -->
+  <script src="https://aka.ms/csspeech/jsbrowserpackageraw"></script>
+</head>
+
+<body>
+  <div class="wrap">
+    <header>
+      <div class="logo" aria-hidden="true">
+        <img
+          src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTc4IiBoZWlnaHQ9IjIyIiB2aWV3Qm94PSIwIDAgMTc4IDIyIiBmaWxsPSJub25lIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciPg0KICAgIDxtYXNrIGlkPSI2aWRsbXlyeW1hIiBzdHlsZT0ibWFzay10eXBlOmFscGhhIiBtYXNrVW5pdHM9InVzZXJTcGFjZU9uVXNlIiB4PSIzMSIgeT0iMCIgd2lkdGg9IjExMiIgaGVpZ2h0PSIyMSI+DQogICAgICAgIDxwYXRoIGQ9Ik0zMS44NzggNi41NDdWLjcyMWMwLS4zOTcuMzQzLS43MjEuNzYxLS43MjFoMi45OTRjLjQxOCAwIC43Ni4zMjQuNzYuNzIxdjEuNzI2Yy4wMi4zNjIuMzMyLjY0OC43MTcuNjQ4aDEwLjIyYzMuMTg4IDAgNC42MzEgMy4zMzEgMy40NyA1LjY5NS0uMzQzLjY5LTUuNzczIDExLjY2My01Ljc3MyAxMS42NjMtLjEzNC4yNy0uMzMyLjM4Ni0uNjkzLjM4NmgtMy42NzJjLS45NDcgMC0xLjEzNi0uNDYyLS44MTUtMS4xMDhsNS43OC0xMS42NzljLjI0NC0uNDg2LS4yNS0uNzgzLS43MzQtLjc4M0gzMi42MzdjLS40MTYgMC0uNzU5LS4zMjQtLjc1OS0uNzIyem0yOS44NiAxNC4yOTJINDkuMjIxYy0uOTExIDAtMS4wODgtLjQ2OC0uNzgyLTEuMTIzbDEuMjY4LTIuNzA0Yy4xMzUtLjI5LjI5LS40NC43NDUtLjQ0aDYuOTE3bC0yLjkxLTEyLjg4OGMtLjEtLjQ0Ni4yNjItLjg0Mi43Mi0uODQyaDMuMjg4Yy4zMjIgMCAuNjkuMjEyLjc1NS41bDIuOSAxMy4wMjFjLjEyOS41NjguMzE2LjYxNy41Ny4wMzEuMDY5LS4xNiA1LjU2LTEyLjkwNyA1LjY2NC0xMy4xNTVhLjY1NS42NTUgMCAwIDEgLjYyNy0uMzk3aDMuNzcyYy40OTcgMCAuODI0LjU5Mi41NzggMS4xNTUtLjIyMi41MDEtNS41NzIgMTIuNTEyLTUuNzIyIDEyLjg1My0xLjQ4MyAzLjI5Mi0zLjA5IDMuOTg5LTUuODczIDMuOTg5em00MC42NTktMTQuMjkyVi43MjFjMC0uMzk3LjMzOS0uNzIxLjc2LS43MjFoMi45OTNjLjQxOSAwIC43NjEuMzI0Ljc2MS43MjF2MS43MjZjLjAxOC4zNjIuMzMxLjY0OC43MTcuNjQ4aDEwLjIyMWMzLjE4NSAwIDQuNjMxIDMuMzMxIDMuNDcxIDUuNjk1LS4zNDQuNjktNS43NzcgMTEuNjYyLTUuNzc3IDExLjY2Mi0uMTMzLjI3LS4zMzEuMzg3LS42OTQuMzg3aC0zLjY2OWMtLjk0OCAwLTEuMTM2LS40NjItLjgxNi0xLjEwOCAwIDAgNS42NzktMTEuNDc2IDUuNzgxLTExLjY3OS4yNDItLjQ4Ni0uMjQ5LS43ODMtLjczMi0uNzgzaC0xMi4yNTZjLS40MjEgMC0uNzYtLjMyNC0uNzYtLjcyMnptMzkuMDA4LS43NDNjLS40ODggMS4wMzYtNS4xODYgMTEuMDY0LTUuMTg2IDExLjA2NHMxLjY1MiAyLjg4OSAxLjc3NiAzLjExYy4yODUuNDk1LjIzMi44NjEtLjU0Ni44NjFoLTMuMzQ1Yy0uNTI1IDAtLjgzOS0uMTk3LTEuMDQzLS41NTNsLTUuMDA3LTguNzYzLTMuMDk0IDYuNTQ1Yy0uMzYuNzU4LTEuMDg2IDEuNjkzLTIuMDI3IDIuMjA0LS44OTcuNDktMS43MTYuNTY3LTMuMDk4LjU2N2gtLjE2NGMtMS4wMDMgMC0uOTE2LS41MTktLjc0OC0uODc0bDYuMzIxLTEzLjM2cy0xLjYwNS0yLjgwOC0xLjcxMi0yLjk5M2MtLjMwNy0uNTM3IDAtLjc3LjUxNS0uNzdoMy4xOTZjLjY1MyAwIDEuMTI4LjI5NCAxLjQxOS44MDFsNC43MjcgOC4yNzdzMy45ODMtOC40OTMgNC4wNzUtOC42OTRjLjEyOC0uMjY2LjM2OS0uMzg0LjcxNS0uMzg0aDIuNzM2Yy45NTMgMCAxLjYzMy41MzIuNDkgMi45NjJ6IiBmaWxsPSIjZmZmIi8+DQogICAgPC9tYXNrPg0KICAgIDxnIG1hc2s9InVybCgjNmlkbG15cnltYSkiPg0KICAgICAgICA8cGF0aCBkPSJNMzEuODc4IDYuNTQ3Vi43MjFjMC0uMzk3LjM0My0uNzIxLjc2MS0uNzIxaDIuOTk1Yy40MTcgMCAuNzYuMzI0Ljc2LjcyMXYxLjcyNmMuMDIuMzYyLjMzMS42NDguNzE2LjY0OGgxMC4yMmMzLjE4OCAwIDQuNjMyIDMuMzMxIDMuNDcgNS42OTUtLjM0My42OS01Ljc3MiAxMS42NjMtNS43NzIgMTEuNjYzLS4xMzUuMjctLjMzMy4zODYtLjY5NC4zODZoLTMuNjcyYy0uOTQ3IDAtMS4xMzYtLjQ2Mi0uODE0LTEuMTA4IDAgMCA1LjY3OC0xMS40NzYgNS43OC0xMS42NzkuMjQzLS40ODYtLjI1Mi0uNzgzLS43MzUtLjc4M0gzMi42MzdjLS40MTYgMC0uNzU5LS4zMjQtLjc1OS0uNzIyem0yOS44NiAxNC4yOTJINDkuMjIyYy0uOTEgMC0xLjA4OC0uNDY4LS43ODItMS4xMjNsMS4yNjgtMi43MDRjLjEzNS0uMjkuMjktLjQ0Ljc0NS0uNDRoNi45MTdsLTIuOTEtMTIuODg4Yy0uMS0uNDQ2LjI2Mi0uODQyLjcyLS44NDJoMy4yODhjLjMyMiAwIC42OTEuMjEyLjc1NS41bDIuOSAxMy4wMjFjLjEyOS41NjguMzE2LjYxNy41Ny4wMzEuMDY5LS4xNiA1LjU2LTEyLjkwNyA1LjY2NC0xMy4xNTVhLjY1NS42NTUgMCAwIDEgLjYyOC0uMzk3aDMuNzcyYy40OTYgMCAuODI0LjU5Mi41NzcgMS4xNTUtLjIyMS41MDEtNS41NzIgMTIuNTEyLTUuNzIyIDEyLjg1My0xLjQ4MyAzLjI5Mi0zLjA5IDMuOTg5LTUuODczIDMuOTg5em00MC42NTktMTQuMjkyVi43MjFjMC0uMzk3LjMzOS0uNzIxLjc2MS0uNzIxaDIuOTkyYy40MiAwIC43NjEuMzI0Ljc2MS43MjF2MS43MjZjLjAxOC4zNjIuMzMxLjY0OC43MTguNjQ4aDEwLjIyYzMuMTg1IDAgNC42MzIgMy4zMzEgMy40NzEgNS42OTUtLjM0NC42OS01Ljc3NyAxMS42NjItNS43NzcgMTEuNjYyLS4xMzMuMjctLjMzLjM4Ny0uNjk0LjM4N2gtMy42NjljLS45NDggMC0xLjEzNi0uNDYyLS44MTYtMS4xMDggMCAwIDUuNjc5LTExLjQ3NiA1Ljc4MS0xMS42NzkuMjQyLS40ODYtLjI0OS0uNzgzLS43MzEtLjc4M2gtMTIuMjU2Yy0uNDIyIDAtLjc2MS0uMzI0LS43NjEtLjcyMnptMzkuMDA4LS43NDNjLS40ODggMS4wMzYtNS4xODUgMTEuMDY0LTUuMTg1IDExLjA2NHMxLjY1MSAyLjg4OSAxLjc3NiAzLjExYy4yODQuNDk1LjIzMS44NjEtLjU0Ny44NjFoLTMuMzQ1Yy0uNTI1IDAtLjgzOS0uMTk3LTEuMDQzLS41NTNsLTUuMDA3LTguNzYzLTMuMDkzIDYuNTQ1Yy0uMzYxLjc1OC0xLjA4NyAxLjY5My0yLjAyOCAyLjIwNC0uODk2LjQ5LTEuNzE2LjU2Ny0zLjA5OC41NjdoLS4xNjNjLTEuMDA0IDAtLjkxNi0uNTE5LS43NDktLjg3NGw2LjMyMi0xMy4zNnMtMS42MDUtMi44MDgtMS43MTItMi45OTNjLS4zMDgtLjUzNyAwLS43Ny41MTQtLjc3aDMuMTk2Yy42NTMgMCAxLjEyOC4yOTQgMS40MTkuODAxbDQuNzI3IDguMjc3czMuOTgzLTguNDkzIDQuMDc1LTguNjk0Yy4xMjgtLjI2Ni4zNjktLjM4NC43MTUtLjM4NGgyLjczNmMuOTUzIDAgMS42MzMuNTMyLjQ5IDIuOTYyeiIgZmlsbD0iIzFCMzU4RiIvPg0KICAgIDwvZz4NCiAgICA8cGF0aCBkPSJNODMuNDIyIDcuNDg1YzAtLjM4Mi0uMzI3LS42OTMtLjcyOC0uNjkzaC0yLjA5NmMtLjQ0OCAwLS42Ny4xMjctLjc4My4zNjItLjA2Ni4xMy0zLjE4NSA2LjQyNy0zLjE4NSA2LjQyN2g2LjA2NGMuMzg3IDAgLjcwMi0uMjg2LjcyNy0uNjQ3VjcuNDg1em00LjQ4NSAxMi41OTNjMCAuNDItLjM2Ljc2MS0uODAzLjc2MWgtMy4wMzdjLS40NDIgMC0uODAyLS4zNDItLjgwMi0uNzYxVjE3LjU3aC04LjYxMmwtMS4wNjMgMi4xNDJjLS40MzguODg1LS43NzggMS4xMjctMS40OSAxLjEyN2gtMi41NGMtLjk2IDAtMS4xNTMtLjQ3NC0uODI2LTEuMTMxTDc1Ljc1IDUuNDIzYy43OTUtMS42MSAyLjM5NC0yLjU4MSAzLjk1OS0yLjU4MWw3LjM5NS4wMDFjLjQ0MyAwIC44MDMuMzQyLjgwMy43NnYxNi40NzV6TTAgMjAuMTA3VjcuNTQ0YzAtMi41NTggMi4xMzgtNC42NCA0LjgtNC43MDJoMTMuNTU3Yy40MjYgMCAuNzY4LjMyNy43NjguNzM1djMuMDE5YS40OTcuNDk3IDAgMCAxLS41MDguNDgzSDUuNTgzYy0uNCAwLS43MjMuMzEtLjcyMy42OTN2MS4zOTZjMCAuMzc1LjMwOC42OC42OTkuNjloMTEuODI5Yy4zOTggMCAuNzIyLjMxLjcyMi42OTF2Mi41NzVjMCAuMzg0LS4zMjQuNjktLjcyMi42OUg1LjU4M2MtLjQgMC0uNzIzLjMxMy0uNzIzLjY5MnYxLjM3OWMwIC4zNzkuMzIyLjY4Ny43MjMuNjg3bDEzLjM0NC4wMDNjLjM0NyAwIC40ODIuMTE3LjMzNC40MTctLjYwOCAxLjIwOC0xLjAzNSAyLjA2LTEuNTExIDMuMDEzLS4zNjcuNzM0LS42ODguODM0LTEuMDE4LjgzNEguNzY4Yy0uNDI3IDAtLjc2OC0uMzI4LS43NjgtLjczMnptMjEuMjUyIDBWMy41NzdjMC0uNDA4LjM1Mi0uNzM1Ljc3OS0uNzM1aDIuOTUyYy40MyAwIC43OC4zMjcuNzguNzM1djEyLjM0MWMuMDE4LjM2NC4zMzYuNjU0LjczMy42NTRoMTIuNzA4Yy4zNTYgMCAuNDkyLjEyLjM0Mi40MmwtMS41MzIgMy4wMTNjLS4zNzcuNzM0LS43LjgzNC0xLjAzMi44MzRIMjIuMDMxYy0uNDMgMC0uNzc5LS4zMjgtLjc3OS0uNzMyem02OS41NTMgMFYzLjU3N2MwLS40MDguMzQ2LS43MzUuNzc4LS43MzVoMi45NTFjLjQzMSAwIC43OC4zMjcuNzguNzM1djEyLjM0MWMuMDE4LjM2NC4zNDEuNjU0LjczNC42NTRoMTIuNzEyYy4zNTMgMCAuNDg5LjEyLjMzOS40MmwtMS41MzMgMy4wMTNjLS4zNzUuNzM0LS43LjgzNC0xLjAzNC44MzRoLTE0Ljk1Yy0uNDMgMC0uNzc3LS4zMjgtLjc3Ny0uNzMyeiIgZmlsbD0iIzFCMzU4RiIvPg0KICAgIDxtYXNrIGlkPSI3azgxaWoyaDliIiBzdHlsZT0ibWFzay10eXBlOmFscGhhIiBtYXNrVW5pdHM9InVzZXJTcGFjZU9uVXNlIiB4PSIxNDAiIHk9IjIiIHdpZHRoPSIzOCIgaGVpZ2h0PSIyMCI+DQogICAgICAgIDxwYXRoIGQ9Ik0xNDIuODA1IDE2LjU0OWgyNy43MzFjLjUwNCAwIC43MjIuNDQ3LjQ4NyAxbC0xLjE2OSAyLjczN2MtLjIzMy41NTItLjgyOS45OTktMS4zMzYuOTk5aC0yNy43MzJjLS41MDEgMC0uNzIxLS40NDctLjQ4OC0xbDEuMTctMi43MzdjLjIzNC0uNTUyLjgzMi0xIDEuMzM3LTF6bTYuNzYtMTQuMjA5aDI3LjczNGMuNTAzIDAgLjcyLjQ0My40ODcuOTk1bC0xLjE2NyAyLjc0NGMtLjIzNi41NTMtLjgzNS45OTctMS4zNC45OTdoLTI3LjczMmMtLjUwMiAwLS43MjEtLjQ0NC0uNDg0LS45OTdsMS4xNjYtMi43NDRjLjIzNC0uNTUyLjgzLS45OTUgMS4zMzYtLjk5NXptMTAuMDY0IDYuMDIxLjUxMSAxLjM3OGgxLjkyNGMuNDA5IDAgLjUuMzI0LjExLjc4NGwtMS4yMTIgMS40MjcuNDk2IDEuMzRjLjExMS4zMDIuMTQ2LjYyNi0uNTU2LjYyNmgtMS42MDhsLTEuMjE0IDEuNDI3Yy0uMzAyLjM1My0uNDA1LjM2LS41NjctLjA3N2wtLjUwMi0xLjM1aC0xLjk1NGMtLjQxMyAwLS41MDItLjMyOC0uMTE0LS43ODdsMS4yMzYtMS40NTYtLjQ4Ni0xLjMxM2MtLjExMi0uMjk3LS4xNDQtLjYyMS41NTUtLjYyMWgxLjU3NmwxLjIzNi0xLjQ1NmMuMzAyLS4zNTQuNDA0LS4zNjIuNTY5LjA3OHoiIGZpbGw9IiNmZmYiLz4NCiAgICA8L21hc2s+DQogICAgPGcgbWFzaz0idXJsKCM3azgxaWoyaDliKSI+DQogICAgICAgIDxwYXRoIGQ9Ik0xNzcuOTk5IDIuMzRoLTM3Ljc5NHYxOS44OTJoMzcuNzk0VjIuMzR6IiBmaWxsPSIjMUIzNThGIi8+DQogICAgPC9nPg0KPC9zdmc+DQo="
+          alt="Gate Announcement Console Logo" style="max-width:100%;max-height:100%;">
+      </div>
+      <h1>GateLY</h1>
+      <div class="small">EL AL Gate Announcement</div>
+    </header>
+
+    <section class="panel" aria-labelledby="config-heading">
+      <h2 id="config-heading" style="font-size:15px;margin:0 0 8px 0">Configuration</h2>
+      <div class="row">
+        <div class="col">
+          <label for="subscriptionKey">Azure subscription key</label>
+          <input id="subscriptionKey" type="text" placeholder="(not recommended to store here)"
+            aria-describedby="key-note">
+          <div id="key-note" class="small">For demos you may paste a key. For production, use a token endpoint (see
+            comments).</div>
+        </div>
+        <div class="col">
+          <label for="serviceRegion">Service region</label>
+          <input id="serviceRegion" type="text" value="WestEurope">
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="flight-heading">
+      <h2 id="flight-heading" style="font-size:15px;margin:0 0 8px 0">Flight Data</h2>
+      <div class="row">
+        <div class="col">
+          <label for="flightNumber">Flight number</label>
+          <input id="flightNumber" type="tel" inputmode="numeric" pattern="[0-9]*" placeholder="e.g., 372">
+          <div id="flight-error" class="small" style="color:#a00;display:none"></div>
+        </div>
+        <div class="col">
+          <label for="gate">Gate</label>
+          <input id="gate" type="text" placeholder="e.g., A12" maxlength="6">
+          <div id="gate-error" class="small" style="color:#a00;display:none"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="extra-heading">
+      <h2 id="extra-heading" style="font-size:15px;margin:0 0 8px 0">Group & Delay Data</h2>
+      <div class="row">
+        <div class="col">
+          <label for="groupName">Group Name</label>
+          <input id="groupName" type="text" placeholder="e.g. 5 or A">
+        </div>
+        <div class="col">
+          <label for="delayMinutes">Delay Minutes</label>
+          <input id="delayMinutes" type="tel" inputmode="numeric" pattern="[0-9]*" placeholder="e.g. 30">
+        </div>
+        <div class="col">
+          <label for="delayReason">Delay Reason</label>
+          <select id="delayReason">
+            <option value=""></option>
+            <option value="preparation">Preparation / סיום ההכנות</option>
+            <option value="ground">Ground approval / אישור מהקרקע</option>
+            <option value="technical">Technical / תקלה טכנית</option>
+            <option value="lateArrival">Late arrival / איחור בהגעת המטוס</option>
+            <option value="lateArrivalPrevious">Late from prev dest / הגעה מאוחרת מיעד קודם</option>
+            <option value="cleaning">Cleaning & Fuel / ניקיון ותדלוק</option>
+            <option value="weather">Weather / מזג האוויר</option>
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="lang-heading">
+      <h2 id="lang-heading" style="font-size:15px;margin:0 0 8px 0">Announcement language</h2>
+      <div id="languageRadios" class="radios" role="radiogroup" aria-label="Announcement language">
+        <label class="radio-item"><input type="radio" name="lang" value="English" checked> English</label>
+        <label class="radio-item"><input type="radio" name="lang" value="Hebrew"> Hebrew</label>
+        <!-- extra language radios (Russian/French/Spanish) will be added/removed dynamically -->
+      </div>
+      <div class="small">Additional languages will appear when the selected flight supports them.</div>
+    </section>
+
+    <section class="panel" aria-labelledby="announce-heading">
+      <h2 id="announce-heading" style="font-size:15px;margin:0 0 8px 0">Announcements</h2>
+      <div class="buttons" role="group" aria-label="Announcement buttons">
+        <button id="btnPreboarding" class="btn" disabled aria-label="Pre-boarding announcement">Pre-boarding</button>
+        <button id="btnBoardingOpen" class="btn" disabled aria-label="Boarding open announcement">Boarding open</button>
+        <button id="btnHandbags" class="btn" aria-label="Handbags announcement">Handbags</button>
+        <button id="btnGroup8" class="btn" disabled aria-label="Group 8 final call">Group 8 call (final group)</button>
+        <button id="btnLastCall" class="btn" disabled aria-label="Last call announcement">Last call</button>
+        <button id="btnBus" class="btn" disabled aria-label="Bus announcement">Bus</button>
+        <button id="btnTSA" class="btn" disabled aria-label="TSA">TSA</button>
+        <button id="btnGroupCall" class="btn" disabled aria-label="Call by groups">Call Group</button>
+        <button id="btnGroupLastCall" class="btn" disabled aria-label="Last call for group">Last Group Call</button>
+        <button id="btnDelayMsg" class="btn" disabled aria-label="Delay message">Delay Msg</button>
+        <button id="btnDelayGeneral" class="btn" disabled aria-label="General delay">Delay (Gen)</button>
+        <button id="btnStop" class="btn stop" disabled aria-label="Stop announcement">Stop announcement</button>
+      </div>
+
+      <div id="status" aria-live="polite">Ready</div>
+    </section>
+
+    <footer>
+      <div>Made for demonstration — do not store secrets in this file.</div>
+    </footer>
+  </div>
+
+  <script>
+    // ===== Configuration (edit values here) =====
+    // NOTE: For production, do not store keys in client-side files. Use a token endpoint.
+    const AZURE_SUBSCRIPTION_KEY_INPUT = document.getElementById('subscriptionKey');
+    const AZURE_SERVICE_REGION_INPUT = document.getElementById('serviceRegion');
+
+    const voiceMap = {
+      'English': { code: 'en-US', voice: 'en-US-AriaNeural' },
+      'Hebrew': { code: 'he-IL', voice: 'he-IL-HilaNeural' },
+      'French': { code: 'fr-FR', voice: 'fr-FR-DeniseNeural' },
+      'Russian': { code: 'ru-RU', voice: 'ru-RU-DariyaNeural' },
+      'Spanish': { code: 'es-ES', voice: 'es-ES-ElviraNeural' }
+    };
+
+    const delayReasonMap = {
+      'preparation': {
+        'English': 'completion of aircraft preparation',
+        'Hebrew': 'סיום ההכנות למטוס',
+        'French': 'la fin de la préparation de l\'avion',
+        'Russian': 'завершения подготовки самолета',
+        'Spanish': 'la finalización de la preparación del avión'
+      },
+      'ground': {
+        'English': 'waiting for ground approval',
+        'Hebrew': 'המתנה לאישור מהקרקע',
+        'French': 'l\'attente de l\'approbation au sol',
+        'Russian': 'ожидания разрешения с земли',
+        'Spanish': 'la espera de la aprobación en tierra'
+      },
+      'technical': {
+        'English': 'a technical malfunction',
+        'Hebrew': 'תקלה טכנית',
+        'French': 'un problème technique',
+        'Russian': 'технической неисправности',
+        'Spanish': 'un problema técnico'
+      },
+      'lateArrival': {
+        'English': 'the late arrival of the aircraft',
+        'Hebrew': 'איחור בהגעת המטוס',
+        'French': 'l\'arrivée tardive de l\'avion',
+        'Russian': 'позднего прибытия самолета',
+        'Spanish': 'la llegada tardía del avión'
+      },
+      'lateArrivalPrevious': {
+        'English': 'the late arrival of the aircraft from its previous destination',
+        'Hebrew': 'הגעתו המאוחרת של המטוס מיעדו הקודם',
+        'French': 'l\'arrivée tardive de l\'avion de sa destination précédente',
+        'Russian': 'позднего прибытия самолета из предыдущего пункта назначения',
+        'Spanish': 'la llegada tardía del avión desde su destino anterior'
+      },
+      'cleaning': {
+        'English': 'completion of cleaning and refueling',
+        'Hebrew': 'השלמת תהליך הניקיון ותדלוק המטוס',
+        'French': 'l\'achèvement du nettoyage et du ravitaillement',
+        'Russian': 'завершения уборки и заправки',
+        'Spanish': 'la finalización de la limpieza y el reabastecimiento de combustible'
+      },
+      'weather': {
+        'English': 'weather conditions',
+        'Hebrew': 'תנאי מזג האוויר',
+        'French': 'conditions météorologiques',
+        'Russian': 'погодных условий',
+        'Spanish': 'condiciones climáticas'
+      }
+    };
+
+    // ===== Sample flight data (in-memory) =====
+    // Add additional flight records following the schema shown in the example record below.
+    // NOTE: For multi-lingual TTS we store the flight number *digit-by-digit* as words in each language
+    // e.g. input 327 -> English: 'three two seven', Hebrew: 'שלוש שתיים שבע', French: 'trois deux sept', etc.
+    const flights = [
+      {
+        flightNumber: 372,
+        destinationEnglish: 'Paris',
+        destinationHebrew: 'פריז',
+        destinationFrench: 'Paris',
+        destinationRussian: 'Париж',
+        destinationSpanish: 'París',
+        flightNumberEnglish: 'three seven two',
+        flightNumberHebrew: 'שלוש שבע שתיים',
+        flightNumberFrench: 'trois sept deux',
+        flightNumberRussian: 'три семь два',
+        flightNumberSpanish: 'tres siete dos',
+        languageSupport: 'French'
+      },
+      {
+        flightNumber: 100,
+        destinationEnglish: 'London',
+        destinationHebrew: 'לונדון',
+        destinationFrench: 'Londres',
+        destinationRussian: 'Лондон',
+        destinationSpanish: 'Londres',
+        flightNumberEnglish: 'one zero zero',
+        flightNumberHebrew: 'אחת אפס אפס',
+        flightNumberFrench: 'un zero zero',
+        flightNumberRussian: 'один ноль ноль',
+        flightNumberSpanish: 'uno cero cero',
+        languageSupport: 'Russian'
+      },
+      {
+        flightNumber: 564,
+        destinationEnglish: 'Rome',
+        destinationHebrew: 'רומא',
+        destinationFrench: 'Rome',
+        destinationRussian: 'Рим',
+        destinationSpanish: 'Roma',
+        flightNumberEnglish: 'five six four',
+        flightNumberHebrew: 'חמש שש ארבע',
+        flightNumberFrench: 'cinq six quatre',
+        flightNumberRussian: 'пять шесть четыре',
+        flightNumberSpanish: 'cinco seis cuatro',
+        languageSupport: 'Spanish'
+      }
+    ];
+
+    // ===== Templates per language =====
+    // Each template should include placeholders: {flightNumber}, {destination}, {gate}
+    const templates = {
+      'English': {
+        preboarding: 'Dear passengers, pre-boarding is now starting for flight {flightNumber} to {destination} at gate {gate}. Please be prepared to board as instructed.',
+        boardingOpen: 'Dear passengers, boarding is now beginning for flight {flightNumber} to {destination}. Boarding will proceed by the groups indicated on your boarding pass. Please be prepared and await further instructions.',
+        Handbags: 'Attention: Delta 737 carry-on bag reminder to {destination}. Please ensure your carry-on bags are stowed properly.',
+        group8: 'Final call for group eight for flight {flightNumber} to {destination}. This is the final boarding group.',
+        lastCall: 'This is the last call for flight {flightNumber} to {destination} at gate {gate}. All remaining passengers should proceed to the gate immediately.',
+        bus: 'Passengers for flight {flightNumber} to {destination} should proceed to the boarding bus at gate {gate}. Follow staff directions.',
+        tsa: 'TSA announcement: Please ensure liquids and electronics are removed from carry-on baggage for security screening for flight {flightNumber}.',
+        groupCall: 'Passengers of group {groupName} on flight {flightNumber} to {destination}, are now invited to board.',
+        groupLastCall: 'Passengers of group {groupName} on flight {flightNumber} to {destination}, are now invited to board. Please note this is the final boarding group.',
+        delayMessage: 'Respected passengers, we update that boarding for flight {flightNumber} to {destination} will be delayed by {delayMinutes} minutes. The delay is due to {delayReason}. We apologize for the delay and thank you for your patience.',
+        delayGeneral: 'Attention passengers on flight {flightNumber} to {destination}, boarding will be delayed by approximately {delayMinutes} minutes due to: {delayReason}. We apologize for the inconvenience, thank you.'
+      },
+      'Hebrew': {
+        preboarding: 'נוסעים יקרים, תחילת העלייה למטוס עבור טיסה {flightNumber} ל{destination} בשער {gate}. אנא התכוננו לעלייה.',
+        boardingOpen: 'נוסעים יקרים, העלייה למטוס עבור טיסה {flightNumber} ל{destination} החלה כעת. אנא היערכו לפי קבוצות הלוח.',
+        Handbags: 'שימו לב: תזכורת על מטען יד ל{destination}. אנא אחסנו את מטעני היד כהלכה.',
+        group8: 'הודעה סופית לקבוצה 8 עבור טיסה {flightNumber} ל{destination}. זו ההודעה האחרונה לקבוצה זו.',
+        lastCall: 'הודעה אחרונה לטיסה {flightNumber} ל{destination} בשער {gate}. כל הנוסעים הנותרים מתבקשים להתקדם לשער מיד.',
+        bus: 'נוסעים לטיסה {flightNumber} ל{destination} מתבקשים לעלות לאוטובוס העלייה בשער {gate}. יש להישמע להוראות הצוות.',
+        tsa: 'הודעת TSA: אנא ודאו להסיר נוזלים ומכשירים אלקטרוניים ממטען היד לבדיקת ביטחון עבור טיסה {flightNumber}.',
+        groupCall: 'נוסעי קבוצה {groupName} בטיסה {flightNumber} ל{destination}, מוזמנים כעת לעלות למטוס.',
+        groupLastCall: 'נוסעי קבוצה {groupName} בטיסה {flightNumber} ל{destination}, מוזמנים כעת לעלות למטוס. לתשומת ליבכם כי זוהי הקבוצה האחרונה לעלייה למטוס.',
+        delayMessage: 'נוסעים נכבדים, נעדכן כי העלייה למטוס בטיסה {flightNumber} ל{destination} תתעכב ב-{delayMinutes} דקות. העיכוב נובע מ{delayReason}. אנו מתנצלים על העיכוב ומודים לכם על הסבלנות וההבנה.',
+        delayGeneral: 'שימו לב נוסעי אל על בטיסה {flightNumber} ל{destination}, העליה למטוס תתעכב בכ-{delayMinutes} דקות עקב: {delayReason}. אנו מתנצלים על אי הנוחות, תודה.'
+      },
+      'French': {
+        preboarding: 'Chers passagers, l' + 'embarquement prioritaire commence maintenant pour le vol {flightNumber} à destination de {destination} à la porte {gate}.',
+        boardingOpen: 'Chers passagers, l' + 'embarquement commence maintenant pour le vol {flightNumber} à destination de {destination}. Veuillez vous préparer en fonction des groupes indiqués sur votre carte d' + 'embarquement.',
+        Handbags: 'Rappel pour {destination} : veuillez placer vos bagages à main correctement.',
+        group8: 'Dernier appel pour le groupe huit pour le vol {flightNumber} à destination de {destination}.',
+        lastCall: 'Dernier appel pour le vol {flightNumber} à destination de {destination} à la porte {gate}.',
+        bus: 'Les passagers du vol {flightNumber} à destination de {destination} doivent se rendre au bus d' + 'embarquement à la porte {gate}.',
+        tsa: 'Annonce TSA: Veuillez vous assurer que les liquides et appareils électroniques sont retirés des bagages à main pour le contrôle de sécurité pour le vol {flightNumber}.',
+        groupCall: 'Les passagers du groupe {groupName} sur le vol {flightNumber} à destination de {destination}, sont maintenant invités à embarquer.',
+        groupLastCall: 'Les passagers du groupe {groupName} sur le vol {flightNumber} à destination de {destination}, sont maintenant invités à embarquer. Veuillez noter qu\'il s\'agit du dernier groupe.',
+        delayMessage: 'Chers passagers, nous vous informons que l\'embarquement pour le vol {flightNumber} à destination de {destination} sera retardé de {delayMinutes} minutes. Le retard est dû à {delayReason}.',
+        delayGeneral: 'Attention passagers du vol {flightNumber} à destination de {destination}, l\'embarquement sera retardé d\'environ {delayMinutes} minutes en raison de : {delayReason}.'
+      },
+      'Russian': {
+        preboarding: 'Уважаемые пассажиры, предварительная посадка начинается для рейса {flightNumber} в {destination} у выхода {gate}.',
+        boardingOpen: 'Уважаемые пассажиры, посадка на рейс {flightNumber} в {destination} начинается. Пожалуйста, готовьтесь и следуйте указаниям по группам.',
+        Handbags: 'Внимание: напоминание про ручную кладь для {destination}. Пожалуйста, разместите вещи правильно.',
+        group8: 'Последний вызов группы 8 на рейс {flightNumber} в {destination}.',
+        lastCall: 'Последний вызов рейса {flightNumber} в {destination} у выхода {gate}. Пассажирам просьба немедленно пройти к выходу.',
+        bus: 'Пассажирам рейса {flightNumber} в {destination} просьба пройти к автобусу у выхода {gate}.',
+        tsa: 'Объявление TSA: пожалуйста, выньте жидкости и электронику из ручной клади для проверки безопасности для рейса {flightNumber}.',
+        groupCall: 'Пассажиры группы {groupName} рейса {flightNumber} в {destination}, приглашаются на посадку.',
+        groupLastCall: 'Пассажиры группы {groupName} рейса {flightNumber} в {destination}, приглашаются на посадку. Обратите внимание, это последняя группа.',
+        delayMessage: 'Уважаемые пассажиры, сообщаем, что посадка на рейс {flightNumber} в {destination} задерживается на {delayMinutes} минут. Задержка вызвана {delayReason}.',
+        delayGeneral: 'Внимание пассажиров рейса {flightNumber} в {destination}, посадка задерживается примерно на {delayMinutes} минут по причине: {delayReason}.'
+      },
+      'Spanish': {
+        preboarding: 'Estimados pasajeros, el embarque prioritario comienza ahora para el vuelo {flightNumber} con destino a {destination} en la puerta {gate}.',
+        boardingOpen: 'Estimados pasajeros, el embarque comienza ahora para el vuelo {flightNumber} con destino a {destination}. Por favor, prepárense según los grupos en su pase de abordar.',
+        Handbags: 'Atención: recordatorio de equipaje de mano con destino a {destination}. Asegure sus pertenencias.',
+        group8: 'Llamado final para el grupo 8 para el vuelo {flightNumber} con destino a {destination}.',
+        lastCall: 'Último aviso para el vuelo {flightNumber} con destino a {destination} en la puerta {gate}.',
+        bus: 'Pasajeros del vuelo {flightNumber} con destino a {destination}, por favor diríjanse al autobús de embarque en la puerta {gate}.',
+        tsa: 'Anuncio TSA: Por favor, coloque líquidos y dispositivos electrónicos fuera del equipaje de mano para el control de seguridad para el vuelo {flightNumber}.',
+        groupCall: 'Pasajeros del grupo {groupName} del vuelo {flightNumber} a {destination}, están invitados a embarcar.',
+        groupLastCall: 'Pasajeros del grupo {groupName} del vuelo {flightNumber} a {destination}, están invitados a embarcar. Tenga en cuenta que este es el último grupo.',
+        delayMessage: 'Estimados pasajeros, informamos que el embarque del vuelo {flightNumber} a {destination} se retrasará {delayMinutes} minutos. El retraso se debe a {delayReason}.',
+        delayGeneral: 'Atención pasajeros del vuelo {flightNumber} a {destination}, el embarque se retrasará aproximadamente {delayMinutes} minutos debido a: {delayReason}.'
+      }
+    };
+
+    // ===== DOM refs =====
+    const flightInput = document.getElementById('flightNumber');
+    const gateInput = document.getElementById('gate');
+    const groupNameInput = document.getElementById('groupName');
+    const delayMinutesInput = document.getElementById('delayMinutes');
+    const delayReasonInput = document.getElementById('delayReason');
+    const flightError = document.getElementById('flight-error');
+    const gateError = document.getElementById('gate-error');
+    const languageRadios = document.getElementById('languageRadios');
+    const statusEl = document.getElementById('status');
+
+    const btnPreboarding = document.getElementById('btnPreboarding');
+    const btnBoardingOpen = document.getElementById('btnBoardingOpen');
+    const btnHandbags = document.getElementById('btnHandbags');
+    const btnGroup8 = document.getElementById('btnGroup8');
+    const btnLastCall = document.getElementById('btnLastCall');
+    const btnBus = document.getElementById('btnBus');
+    const btnTSA = document.getElementById('btnTSA');
+    const btnGroupCall = document.getElementById('btnGroupCall');
+    const btnGroupLastCall = document.getElementById('btnGroupLastCall');
+    const btnDelayMsg = document.getElementById('btnDelayMsg');
+    const btnDelayGeneral = document.getElementById('btnDelayGeneral');
+    const btnStop = document.getElementById('btnStop');
+
+    let currentFlightRecord = null;
+    let browserVoices = [];
+
+    function loadBrowserVoices() {
+      if (!window.speechSynthesis) return;
+      browserVoices = window.speechSynthesis.getVoices() || [];
+      if (!browserVoices.length) {
+        // sometimes voices load asynchronously
+        setTimeout(loadBrowserVoices, 250);
+        return;
+      }
+      console.log('Browser voices:', browserVoices.map(v => v.name));
+    }
+    if (window.speechSynthesis) { loadBrowserVoices(); window.speechSynthesis.onvoiceschanged = loadBrowserVoices; }
+    let currentSynthesizer = null;
+    let isSpeaking = false;
+    let speakingTimeoutId = null;
+
+    // WebAudio playback control (when we synthesize to memory)
+    let currentAudioContext = null; // AudioContext
+    let currentAudioSource = null; // AudioBufferSourceNode
+    let currentAudioElement = null; // fallback HTMLAudio element
+    // Unique playback id to avoid cross-talk between rapid successive speak requests
+    let currentPlaybackId = 0;
+
+    function stopAudioPlayback() {
+      // Stop BufferSource if present
+      try {
+        if (currentAudioSource) {
+          try { currentAudioSource.onended = null; } catch (e) { }
+          try { currentAudioSource.stop(); } catch (e) { }
+          currentAudioSource = null;
+        }
+      } catch (e) { console.warn('stopAudioPlayback source stop error', e); }
+      // Close AudioContext if present
+      try {
+        if (currentAudioContext) {
+          try {
+            // close() returns a promise; catch any async rejection to avoid uncaught promise errors
+            const p = currentAudioContext.close();
+            if (p && typeof p.catch === 'function') p.catch(err => console.warn('AudioContext close error', err));
+          } catch (e) { console.warn('stopAudioPlayback context close error', e); }
+          currentAudioContext = null;
+        }
+      } catch (e) { console.warn('stopAudioPlayback context close error', e); }
+      // Stop HTMLAudio fallback if present
+      try {
+        if (currentAudioElement) {
+          try { currentAudioElement.pause(); currentAudioElement.currentTime = 0; } catch (e) { }
+          currentAudioElement = null;
+        }
+      } catch (e) { console.warn('stopAudioPlayback element stop error', e); }
+      // Clear any speaking fallback timeout
+      if (speakingTimeoutId) { clearTimeout(speakingTimeoutId); speakingTimeoutId = null; }
+    }
+
+    // ===== Validation helpers =====
+    function validateFlightNumber(value) {
+      const v = String(value).trim();
+      if (!v) return { ok: false, msg: 'Flight number is required' };
+      if (!/^\d+$/.test(v)) return { ok: false, msg: 'Flight number must be numeric' };
+      return { ok: true, parsed: parseInt(v, 10) };
+    }
+
+    function validateGate(value) {
+      const v = String(value).trim();
+      if (!v) return { ok: false, msg: 'Gate is required' };
+      if (!/^[A-Za-z0-9]+$/.test(v)) return { ok: false, msg: 'Gate must be alphanumeric without spaces' };
+      return { ok: true, parsed: v.toUpperCase() };
+    }
+
+    // ===== Flight lookup and UI updates =====
+    function getFlightRecord(flightNumber) {
+      return flights.find(f => f.flightNumber === Number(flightNumber)) || null;
+    }
+
+    function updateLanguageOptions() {
+      // Keep English and Hebrew; add the supported language if present in record
+      // Remove extras first
+      const extras = ['French', 'Russian', 'Spanish'];
+      // remove existing extras
+      Array.from(languageRadios.querySelectorAll('input[name="lang"]')).forEach(radio => {
+        if (!['English', 'Hebrew'].includes(radio.value)) {
+          radio.parentElement.remove();
+        }
+      });
+
+      if (currentFlightRecord && currentFlightRecord.languageSupport) {
+        const lang = currentFlightRecord.languageSupport;
+        if (extras.includes(lang)) {
+          const label = document.createElement('label');
+          label.className = 'radio-item';
+          label.innerHTML = `<input type="radio" name="lang" value="${lang}"> ${lang}`;
+          languageRadios.appendChild(label);
+        }
+      }
+    }
+
+    function getSelectedLanguage() {
+      const r = languageRadios.querySelector('input[name="lang"]:checked');
+      return r ? r.value : 'English';
+    }
+
+    function setStatus(text) {
+      statusEl.textContent = text;
+    }
+
+    function updateButtonStates() {
+      const fl = validateFlightNumber(flightInput.value);
+      const gt = validateGate(gateInput.value);
+      const valid = fl.ok && gt.ok;
+      // require that the flight exists in our in-memory DB to enable full announcements
+      const enableAll = valid && Boolean(currentFlightRecord);
+      // Handbags is always enabled (generic announcement)
+      btnHandbags.disabled = false;
+
+      // Standard buttons that just need flight/gate
+      [btnPreboarding, btnBoardingOpen, btnGroup8, btnLastCall, btnBus, btnTSA].forEach(b => {
+        b.disabled = !enableAll;
+      });
+
+      // Group buttons: enable only if Group Name is filled
+      const groupFilled = groupNameInput.value.trim().length > 0;
+      [btnGroupCall, btnGroupLastCall].forEach(b => {
+        b.disabled = !(enableAll && groupFilled);
+      });
+
+      // Delay buttons: enable only if Minutes and Reason are filled
+      const minutesFilled = delayMinutesInput.value.trim().length > 0;
+      const reasonFilled = delayReasonInput.value !== '';
+
+      [btnDelayMsg, btnDelayGeneral].forEach(b => {
+        b.disabled = !(enableAll && minutesFilled && reasonFilled);
+      });
+
+      // stop is enabled only while speaking
+      btnStop.disabled = !isSpeaking;
+    }
+
+    // ===== Template builder =====
+    function fillTemplate(template, record, gate, language) {
+      // choose language-specific fields
+      const lnKey = language;
+      let flightNumberSpoken = record['flightNumber' + (lnKey === 'English' ? 'English' : lnKey === 'Hebrew' ? 'Hebrew' : lnKey)];
+      // The above field names in data are like flightNumberEnglish, flightNumberHebrew, flightNumberFrench ...
+      // Fallbacks
+      if (!flightNumberSpoken) flightNumberSpoken = record.flightNumberEnglish || String(record.flightNumber);
+      const destField = 'destination' + (lnKey === 'English' ? 'English' : lnKey === 'Hebrew' ? 'Hebrew' : lnKey);
+      const destination = record[destField] || record.destinationEnglish || '';
+
+      let text = template.replace(/\{flightNumber\}/g, flightNumberSpoken)
+        .replace(/\{destination\}/g, destination)
+        .replace(/\{gate\}/g, gate);
+
+      // Handle extra replacements
+      if (text.includes('{groupName}')) {
+        const grp = groupNameInput.value.trim() || 'X';
+        text = text.replace(/\{groupName\}/g, grp);
+      }
+      if (text.includes('{delayMinutes}')) {
+        const mins = delayMinutesInput.value.trim() || '...';
+        text = text.replace(/\{delayMinutes\}/g, mins);
+      }
+      if (text.includes('{delayReason}')) {
+        const reasonKey = delayReasonInput.value;
+        const mapForReason = delayReasonMap[reasonKey] || {};
+        // try specific language, fallback to English, fallback to key
+        const reasonText = mapForReason[language] || mapForReason['English'] || reasonKey;
+        text = text.replace(/\{delayReason\}/g, reasonText);
+      }
+      return text;
+    }
+
+    // Convert numeric flight numbers to digit-by-digit spoken words per language
+    function numberToSpokenDigits(num, language) {
+      const s = String(num).replace(/\D/g, ''); // keep digits only
+      const digits = s.split('');
+      const maps = {
+        'English': ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'],
+        'Hebrew': ['אפס', 'אחת', 'שתיים', 'שלוש', 'ארבע', 'חמש', 'שש', 'שבע', 'שמונה', 'תשע'],
+        'French': ['zero', 'un', 'deux', 'trois', 'quatre', 'cinq', 'six', 'sept', 'huit', 'neuf'],
+        'Russian': ['ноль', 'один', 'два', 'три', 'четыре', 'пять', 'шесть', 'семь', 'восемь', 'девять'],
+        'Spanish': ['cero', 'uno', 'dos', 'tres', 'cuatro', 'cinco', 'seis', 'siete', 'ocho', 'nueve']
+      };
+      const map = maps[language] || maps['English'];
+      return digits.map(d => map[parseInt(d, 10)]).join(' ');
+    }
+
+    // ===== Speech functions =====
+
+    function speakWithBrowser(text, language) {
+      if (typeof window.speechSynthesis === 'undefined') {
+        setStatus('Error: browser SpeechSynthesis not available');
+        return;
+      }
+
+      // Cancel any ongoing browser speech
+      try { window.speechSynthesis.cancel(); } catch (e) { }
+
+      const utter = new SpeechSynthesisUtterance(text);
+      const langCfg = voiceMap[language] || voiceMap['English'];
+      utter.lang = langCfg.code || 'en-US';
+
+      // Try to pick a matching voice by lang or by name
+      let chosen = browserVoices.find(v => v.lang && v.lang.indexOf(langCfg.code) === 0);
+      if (!chosen) {
+        chosen = browserVoices.find(v => v.name && v.name.toLowerCase().includes((langCfg.voice || '').toLowerCase().split('-')[0]));
+      }
+      if (chosen) utter.voice = chosen;
+
+      utter.onstart = () => {
+        setStatus('Speaking...');
+        isSpeaking = true; updateButtonStates();
+      };
+      utter.onend = () => {
+        isSpeaking = false; updateButtonStates(); setStatus('Ready');
+      };
+      utter.onerror = (e) => {
+        console.error('Browser TTS error', e);
+        isSpeaking = false; updateButtonStates(); setStatus('Error: browser TTS');
+      };
+
+      try { window.speechSynthesis.speak(utter); } catch (e) { console.error(e); setStatus('Error: ' + e.message); }
+    }
+
+    async function speakText(text, language) {
+      // If Azure Speech SDK is not available, fall back to browser SpeechSynthesis if present
+      if (typeof SpeechSDK === 'undefined') {
+        if (typeof window.speechSynthesis !== 'undefined') {
+          speakWithBrowser(text, language);
+          return;
+        }
+        alert('Azure Speech SDK not loaded. Please refresh or check script URL.');
+        return;
+      }
+
+      const key = AZURE_SUBSCRIPTION_KEY_INPUT.value.trim();
+      const region = AZURE_SERVICE_REGION_INPUT.value.trim();
+      if (!key) { setStatus('Error: subscription key is empty.'); return; }
+      if (!region) { setStatus('Error: service region is empty.'); return; }
+
+      const langCfg = voiceMap[language] || voiceMap['English'];
+
+      // If already speaking, stop first
+      if (isSpeaking) {
+        stopSpeaking();
+      }
+
+      try {
+        const speechConfig = SpeechSDK.SpeechConfig.fromSubscription(key, region);
+        speechConfig.speechSynthesisLanguage = langCfg.code;
+        speechConfig.speechSynthesisVoiceName = langCfg.voice;
+        // Synthesize to memory (ArrayBuffer) and play via WebAudio for reliable stop control
+        try {
+          speechConfig.speechSynthesisOutputFormat = SpeechSDK.SpeechSynthesisOutputFormat.Riff24Khz16BitMonoPcm;
+        } catch (e) { console.warn('Could not set output format', e); }
+        currentSynthesizer = new SpeechSDK.SpeechSynthesizer(speechConfig, null);
+
+        setStatus('Speaking...');
+        updateButtonStates();
+        // Mark a new playback generation so prior synth/playback results are ignored
+        const playbackId = ++currentPlaybackId;
+        console.log('playbackId =', playbackId);
+
+        // fallback estimatedDuration in case playback end detection fails
+        const wordCount = text.split(/\s+/).length;
+        const estimatedDuration = Math.max(wordCount * 350, 3000);
+        console.log('Estimated fallback playback duration:', estimatedDuration, 'ms');
+
+        if (typeof currentSynthesizer.synthesisStarted !== 'undefined') {
+          currentSynthesizer.synthesisStarted = (s, e) => { console.log('synthesis started'); };
+        }
+        if (typeof currentSynthesizer.synthesisCompleted !== 'undefined') {
+          currentSynthesizer.synthesisCompleted = (s, e) => { console.log('synthesis completed event'); };
+        }
+
+        // Start synthesis and receive ArrayBuffer audio in result.audioData
+        currentSynthesizer.speakTextAsync(text,
+          result => {
+            console.log('speakTextAsync callback: reason=' + result.reason);
+            if (result.reason !== SpeechSDK.ResultReason.SynthesizingAudioCompleted) {
+              console.error('Synthesis failed or canceled: ' + result.errorDetails);
+              try { currentSynthesizer.close(); } catch (e) { }
+              currentSynthesizer = null;
+              isSpeaking = false; updateButtonStates(); setStatus('Ready');
+              return;
+            }
+
+            // If a newer playback was started meanwhile, ignore this stale result
+            if (playbackId !== currentPlaybackId) {
+              console.log('Stale synthesis result for playbackId', playbackId, 'current', currentPlaybackId, '- ignoring.');
+              try { currentSynthesizer.close(); } catch (e) { }
+              currentSynthesizer = null;
+              return;
+            }
+
+            const audioData = result.audioData; // ArrayBuffer
+            console.log('Received audio data bytes:', audioData && audioData.byteLength);
+
+            // Close SDK synthesizer — we'll handle playback
+            try { currentSynthesizer.close(); } catch (e) { }
+            currentSynthesizer = null;
+
+            if (!audioData || !audioData.byteLength) {
+              console.warn('No audio data returned');
+              isSpeaking = false; updateButtonStates(); setStatus('Ready');
+              return;
+            }
+
+            // Stop any prior audio playback
+            stopAudioPlayback();
+
+            // Play via WebAudio (preferred) or HTMLAudio (fallback)
+            try {
+              const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+              if (!AudioContextClass) {
+                // fallback: play via HTMLAudio
+                console.warn('WebAudio not available; falling back to HTMLAudio');
+                const wavBlob = new Blob([audioData], { type: 'audio/wav' });
+                const url = URL.createObjectURL(wavBlob);
+                const a = new Audio(url);
+                currentAudioElement = a;
+                // Only act when this playback is still the active one
+                a.onended = () => { if (playbackId !== currentPlaybackId) return; URL.revokeObjectURL(url); if (currentAudioElement === a) currentAudioElement = null; isSpeaking = false; updateButtonStates(); setStatus('Ready'); };
+                a.onerror = (e) => { if (playbackId !== currentPlaybackId) return; console.error('HTMLAudio playback error', e); URL.revokeObjectURL(url); if (currentAudioElement === a) currentAudioElement = null; isSpeaking = false; updateButtonStates(); setStatus('Error: playback'); };
+                a.onloadedmetadata = () => {
+                  if (playbackId !== currentPlaybackId) return;
+                  const durMs = (isFinite(a.duration) && a.duration > 0) ? Math.ceil(a.duration * 1000) + 500 : (estimatedDuration + 500);
+                  if (speakingTimeoutId) clearTimeout(speakingTimeoutId);
+                  speakingTimeoutId = setTimeout(() => {
+                    if (playbackId !== currentPlaybackId) return;
+                    console.log('Fallback timeout fired for HTMLAudio');
+                    try { if (currentAudioElement === a) { currentAudioElement.pause(); currentAudioElement.currentTime = 0; currentAudioElement = null; } } catch (e) { }
+                    isSpeaking = false; updateButtonStates(); setStatus('Ready'); speakingTimeoutId = null;
+                  }, durMs);
+                };
+
+                a.play().then(() => { if (playbackId !== currentPlaybackId) return; isSpeaking = true; updateButtonStates(); setStatus('Speaking...'); }).catch(err => { if (playbackId !== currentPlaybackId) return; console.error('Audio play failed', err); isSpeaking = false; updateButtonStates(); setStatus('Error: playback'); });
+
+                return;
+              }
+
+              const ctx = new AudioContextClass();
+              currentAudioContext = ctx;
+
+              // decodeAudioData returns a Promise in modern browsers
+              const decodePromise = (typeof ctx.decodeAudioData === 'function' && ctx.decodeAudioData.length === 1)
+                ? ctx.decodeAudioData(audioData)
+                : new Promise((resolve, reject) => ctx.decodeAudioData(audioData, resolve, reject));
+
+              decodePromise.then(buffer => {
+                // If a newer playback started meanwhile, ignore this buffer
+                if (playbackId !== currentPlaybackId) { console.log('Stale decoded buffer for playbackId', playbackId, '— ignoring'); return; }
+
+                const src = ctx.createBufferSource();
+                src.buffer = buffer;
+                src.connect(ctx.destination);
+                src.onended = () => {
+                  if (playbackId !== currentPlaybackId) return;
+                  console.log('WebAudio playback ended');
+                  // Clear safety timeout if it exists
+                  if (speakingTimeoutId) { clearTimeout(speakingTimeoutId); speakingTimeoutId = null; }
+                  // Try to close AudioContext; handle promise rejections and ignore invalid-state errors
+                  try {
+                    const p = ctx.close();
+                    if (p && typeof p.catch === 'function') {
+                      p.catch(err => {
+                        if (err && err.name !== 'InvalidStateError') console.warn('AudioContext close error', err);
+                      });
+                    }
+                  } catch (e) { if (e && e.name !== 'InvalidStateError') console.warn('AudioContext close error', e); }
+
+                  currentAudioSource = null; currentAudioContext = null;
+                  isSpeaking = false; updateButtonStates(); setStatus('Ready');
+                };
+                src.start(0);
+                currentAudioSource = src;
+                isSpeaking = true; updateButtonStates(); setStatus('Speaking...');
+
+                // Use actual buffer duration for safety timeout rather than estimated word-based value
+                if (speakingTimeoutId) clearTimeout(speakingTimeoutId);
+                const playDurationMs = Math.ceil((buffer.duration || 0) * 1000) + 500;
+                const timeoutMs = (playDurationMs > 1500) ? playDurationMs : (estimatedDuration + 500);
+                speakingTimeoutId = setTimeout(() => {
+                  if (playbackId !== currentPlaybackId) return;
+                  console.log('Fallback timeout fired for WebAudio (based on buffer duration)');
+                  try { if (currentAudioSource) { currentAudioSource.stop(); } } catch (e) { }
+                  try {
+                    if (currentAudioContext) {
+                      const p = currentAudioContext.close();
+                      if (p && typeof p.catch === 'function') p.catch(err => console.warn('AudioContext close error', err));
+                    }
+                  } catch (e) { console.warn('Fallback AudioContext close error', e); }
+                  currentAudioSource = null; currentAudioContext = null;
+                  isSpeaking = false; updateButtonStates(); setStatus('Ready'); speakingTimeoutId = null;
+                }, timeoutMs);
+
+              }).catch(decodeErr => {
+                console.error('Audio decode error', decodeErr);
+                isSpeaking = false; updateButtonStates(); setStatus('Error: playback decode');
+                try { if (currentAudioContext) { const p = currentAudioContext.close(); if (p && typeof p.catch === 'function') p.catch(err => console.warn('AudioContext close error', err)); currentAudioContext = null; } } catch (e) { }
+              });
+
+            } catch (e) {
+              console.error('Playback setup error', e);
+              isSpeaking = false; updateButtonStates(); setStatus('Error: playback');
+            }
+          },
+          err => {
+            console.error('Error during synthesis: ' + err);
+            try { currentSynthesizer.close(); } catch (e) { }
+            currentSynthesizer = null;
+            isSpeaking = false; updateButtonStates(); setStatus('Error: ' + (err.message || err));
+          }
+        );
+      } catch (e) {
+        console.error(e);
+        isSpeaking = false;
+        updateButtonStates();
+        setStatus('Error: ' + e.message);
+      }
+    }
+
+    function stopSpeaking() {
+      console.log('stopSpeaking called');
+      // Mark as not speaking immediately
+      isSpeaking = false;
+      updateButtonStates();
+
+      // Clear any pending timeout
+      if (speakingTimeoutId) {
+        clearTimeout(speakingTimeoutId);
+        speakingTimeoutId = null;
+      }
+
+      // Cancel browser TTS if active
+      if (window.speechSynthesis && window.speechSynthesis.speaking) {
+        try { window.speechSynthesis.cancel(); } catch (e) { console.warn('speechSynthesis.cancel failed', e); }
+      }
+
+      // Also stop any Audio playback we started (WebAudio or HTMLAudio)
+      try { stopAudioPlayback(); } catch (e) { console.warn('stopAudioPlayback failed', e); }
+
+      // Stop the synthesizer (if still active)
+      if (currentSynthesizer) {
+        try {
+          if (typeof currentSynthesizer.stopSpeakingAsync === 'function') {
+            // Use stopSpeakingAsync when available
+            currentSynthesizer.stopSpeakingAsync(
+              () => {
+                try { currentSynthesizer.close(); } catch (e) { }
+                currentSynthesizer = null;
+                console.log('stopSpeakingAsync completed');
+              },
+              (err) => {
+                console.warn('stopSpeakingAsync error', err);
+                try { currentSynthesizer.close(); } catch (e) { }
+                currentSynthesizer = null;
+              }
+            );
+          } else if (typeof currentSynthesizer.close === 'function') {
+            // Fallback: close() may stop playback in many environments
+            try { currentSynthesizer.close(); } catch (e) { console.warn('close() failed', e); }
+            currentSynthesizer = null;
+            console.log('Synthesizer closed as fallback');
+          } else {
+            console.warn('No stop/close method available on synthesizer');
+            currentSynthesizer = null;
+          }
+        } catch (e) {
+          console.warn('Error stopping synthesizer:', e);
+          try { if (typeof currentSynthesizer.close === 'function') currentSynthesizer.close(); } catch (e2) { console.warn(e2); }
+          currentSynthesizer = null;
+        }
+      }
+
+      updateButtonStates();
+      setStatus('Stopped');
+    }
+
+    // ===== Build announcements and button handlers =====
+    function buildAndSpeak(templateKey) {
+      const lang = getSelectedLanguage();
+      const flVal = validateFlightNumber(flightInput.value);
+      const gtVal = validateGate(gateInput.value);
+      // Allow carry-on even when no/invalid flight number is provided
+      if (!flVal.ok && templateKey !== 'Handbags') {
+        flightError.style.display = 'block'; flightError.textContent = flVal.msg; return;
+      } else {
+        // Hide flight error for Handbags or when valid
+        flightError.style.display = 'none';
+      }
+      if (!gtVal.ok && templateKey !== 'Handbags') { gateError.style.display = 'block'; gateError.textContent = gtVal.msg; return; } else { gateError.style.display = 'none'; }
+
+      const record = getFlightRecord(flVal.parsed);
+      // If there's no record, only allow the generic carry-on announcement; otherwise block
+      if (!record && templateKey !== 'Handbags') {
+        flightError.style.display = 'block';
+        flightError.textContent = 'Flight not found in database';
+        setStatus('Error: flight not found');
+        return;
+      }
+
+      // choose template set
+      const tset = templates[lang] || templates['English'];
+      const template = tset[templateKey] || tset['boardingOpen'];
+
+      // choose fields
+      const flightRecordToUse = record || (templateKey === 'Handbags' ? {
+        // For carry-on with no known flight, only destination matters (flight number removed)
+        destinationEnglish: 'unknown'
+      } : {
+        // Default fallback for other announcements (digit-by-digit)
+        flightNumberEnglish: numberToSpokenDigits(flVal.parsed, 'English'),
+        flightNumberHebrew: numberToSpokenDigits(flVal.parsed, 'Hebrew'),
+        flightNumberFrench: numberToSpokenDigits(flVal.parsed, 'French'),
+        flightNumberRussian: numberToSpokenDigits(flVal.parsed, 'Russian'),
+        flightNumberSpanish: numberToSpokenDigits(flVal.parsed, 'Spanish'),
+        destinationEnglish: 'unknown'
+      });
+      // hide any previous flight error when we're about to speak (carry-on or known record)
+      flightError.style.display = 'none';
+
+      const gate = (gtVal.ok ? gtVal.parsed : '');
+      const text = fillTemplate(template, flightRecordToUse, gate, lang);
+
+      // speak
+      speakText(text, lang);
+    }
+
+    // Attach handlers
+    btnPreboarding.addEventListener('click', () => buildAndSpeak('preboarding'));
+    btnBoardingOpen.addEventListener('click', () => buildAndSpeak('boardingOpen'));
+    btnHandbags.addEventListener('click', () => buildAndSpeak('Handbags'));
+    btnGroup8.addEventListener('click', () => buildAndSpeak('group8'));
+    btnLastCall.addEventListener('click', () => buildAndSpeak('lastCall'));
+    btnBus.addEventListener('click', () => buildAndSpeak('bus'));
+    btnTSA.addEventListener('click', () => buildAndSpeak('tsa'));
+    btnGroupCall.addEventListener('click', () => buildAndSpeak('groupCall'));
+    btnGroupLastCall.addEventListener('click', () => buildAndSpeak('groupLastCall'));
+    btnDelayMsg.addEventListener('click', () => buildAndSpeak('delayMessage'));
+    btnDelayGeneral.addEventListener('click', () => buildAndSpeak('delayGeneral'));
+    btnStop.addEventListener('click', () => stopSpeaking());
+
+    // Input events
+    flightInput.addEventListener('input', () => {
+      const v = validateFlightNumber(flightInput.value);
+
+      if (!v.ok) {
+        flightError.style.display = 'block';
+        flightError.textContent = v.msg;
+        currentFlightRecord = null;
+      } else {
+        // If the flight number is valid, ensure it exists in our flights DB
+        const rec = getFlightRecord(v.parsed);
+        if (!rec) {
+          flightError.style.display = 'block';
+          flightError.textContent = 'Flight not found in database';
+          currentFlightRecord = null;
+        } else {
+          flightError.style.display = 'none';
+          currentFlightRecord = rec;
+        }
+      }
+
+      updateLanguageOptions();
+
+      // Reset language selection to English when the flight number input changes
+      try {
+        const englishRadio = languageRadios.querySelector('input[name="lang"][value="English"]');
+        if (englishRadio) {
+          englishRadio.checked = true;
+          setStatus('Language reset to English');
+        }
+      } catch (e) { console.warn('Could not reset language radio', e); }
+
+      updateButtonStates();
+    });
+
+    gateInput.addEventListener('input', () => {
+      // auto-strip invalid chars
+      const cleaned = gateInput.value.replace(/[^A-Za-z0-9]/g, '');
+      if (cleaned !== gateInput.value) { gateInput.value = cleaned; }
+      const v = validateGate(gateInput.value);
+      if (!v.ok) { gateError.style.display = 'block'; gateError.textContent = v.msg; }
+      else { gateError.style.display = 'none'; }
+      updateButtonStates();
+    });
+
+    // Additional listeners for button state
+    groupNameInput.addEventListener('input', updateButtonStates);
+    delayMinutesInput.addEventListener('input', updateButtonStates);
+    delayReasonInput.addEventListener('change', updateButtonStates);
+
+    languageRadios.addEventListener('change', () => {
+      setStatus('Language: ' + getSelectedLanguage());
+    });
+
+    // Initial UI state
+    setStatus('Ready');
+    updateButtonStates();
+
+    // Accessibility tip: announce the current status when page loads
+    window.addEventListener('load', () => {
+      setStatus('Ready');
+    });
+
+  </script>
+</body>
+
+</html>
